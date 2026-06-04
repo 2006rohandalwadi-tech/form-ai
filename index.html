@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>Form AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  background: transparent;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(ellipse 100% 80% at 30% 20%, #1a0533 0%, transparent 55%),
+    radial-gradient(ellipse 80% 100% at 80% 80%, #001a2e 0%, transparent 55%),
+    #080810;
+}
+
+#setup {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+
+.setup-inner { width:100%; max-width:300px; }
+
+.app-name {
+  font-size: 9px; font-weight: 800; letter-spacing:.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.15);
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 1.8rem; font-weight: 800;
+  color: rgba(255,255,255,.85);
+  line-height: 1.1; margin-bottom: 6px;
+  text-shadow: 0 0 40px rgba(139,92,246,.4);
+}
+.sub {
+  font-size: .75rem;
+  color: rgba(255,255,255,.2);
+  margin-bottom: 28px;
+}
+
+.lbl {
+  font-size: .65rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(255,255,255,.18);
+  margin-bottom: 5px;
+}
+
+input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  padding: 7px 0;
+  color: rgba(255,255,255,.8);
+  font-family: 'Nunito', sans-serif;
+  font-size: .82rem;
+  outline: none;
+  transition: border-color .2s;
+  margin-bottom: 20px;
+  caret-color: #a78bfa;
+}
+input:focus { border-bottom-color: rgba(167,139,250,.5); }
+input::placeholder { color: rgba(255,255,255,.12); }
+
+.save-btn {
+  width: 100%;
+  background: rgba(109,40,217,.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(167,139,250,.2);
+  border-radius: 10px;
+  padding: 12px;
+  color: rgba(255,255,255,.9);
+  font-family: 'Nunito', sans-serif;
+  font-size: .9rem; font-weight: 800;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+}
+.save-btn:hover { background: rgba(124,58,237,.8); }
+.save-btn:active { transform: scale(.98); }
+
+#setup-err {
+  font-size: .7rem; color: rgba(248,113,113,.7);
+  margin-top: 8px; text-align:center; display:none;
+}
+
+#app { display:none; min-height:100vh; }
+
+/* FLOATING PANEL */
+#panel {
+  position: fixed;
+  bottom: 20px; right: 12px;
+  z-index: 99999;
+  width: 188px;
+  border-radius: 14px;
+  background: rgba(8,8,16,0.35);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.07);
+  box-shadow: 0 8px 32px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+#panel-top {
+  padding: 7px 8px 3px;
+  display: flex; align-items:center; gap:5px;
+  cursor: move; touch-action: none;
+}
+#panel-qnum {
+  font-size: 9px; font-weight: 800;
+  color: rgba(255,255,255,.2);
+  letter-spacing:.08em; flex:1;
+}
+#panel-x {
+  background:none; border:none;
+  color: rgba(255,255,255,.15);
+  font-size: 10px; cursor:pointer; line-height:1; padding:0;
+}
+#panel-x:hover { color: rgba(255,255,255,.5); }
+
+/* TINY QUESTION INPUT */
+#panel-q-wrap { padding: 0 8px 2px; }
+#panel-q {
+  width:100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  padding: 3px 0 4px;
+  color: rgba(255,255,255,.5);
+  font-family:'Nunito',sans-serif;
+  font-size: 10px; line-height:1.4;
+  outline:none; resize:none;
+  height: 26px;
+  overflow-y: auto;
+  caret-color: #a78bfa;
+  display:block;
+  margin-bottom: 0;
+}
+#panel-q::placeholder { color: rgba(255,255,255,.1); }
+#panel-q:focus { border-bottom-color: rgba(167,139,250,.25); }
+
+#char-count {
+  text-align:right; font-size:8px;
+  color:rgba(255,255,255,.1);
+  padding: 1px 8px 3px;
+}
+
+/* ANSWER */
+#panel-ans {
+  margin: 4px 8px 5px;
+  padding: 6px 7px;
+  background: rgba(255,255,255,.03);
+  border-radius: 7px;
+  border-left: 2px solid rgba(110,231,183,.25);
+  min-height: 30px;
+  font-size: 10.5px;
+  color: rgba(255,255,255,.68);
+  line-height: 1.55;
+}
+#panel-ans .hi { color: #6ee7b7; font-weight:800; }
+#panel-ans .dim { color:rgba(255,255,255,.18); font-size:10px; font-style:italic; }
+
+/* NAV */
+#panel-nav {
+  display:flex; gap:4px;
+  padding: 4px 8px 8px;
+  border-top: 1px solid rgba(255,255,255,.04);
+}
+.nb {
+  flex:1;
+  background: rgba(255,255,255,.05);
+  border: none; border-radius:6px;
+  padding: 5px 0;
+  color: rgba(255,255,255,.28);
+  font-size: 9.5px; font-family:'Nunito',sans-serif; font-weight:700;
+  cursor:pointer;
+  transition: background .15s, color .15s;
+}
+.nb:hover { background:rgba(255,255,255,.1); color:rgba(255,255,255,.7); }
+.nb.ask {
+  background: rgba(109,40,217,.5);
+  color: rgba(255,255,255,.75);
+  border: 1px solid rgba(167,139,250,.12);
+}
+.nb.ask:hover { background:rgba(124,58,237,.65); color:#fff; }
+.nb.ask.spin { pointer-events:none; color:rgba(255,255,255,.18); }
+
+#bubble {
+  position:fixed; bottom:20px; right:12px; z-index:99998;
+  width:34px; height:34px; border-radius:50%;
+  background: rgba(109,40,217,.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(167,139,250,.18);
+  box-shadow: 0 4px 16px rgba(109,40,217,.3);
+  display:none; align-items:center; justify-content:center;
+  font-size:14px; color:rgba(255,255,255,.75); cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <div class="setup-inner">
+    <div class="app-name">Form AI</div>
+    <h1>Answer<br/>anything.</h1>
+    <p class="sub">Free · Powered by Gemini</p>
+
+    <div class="lbl">Gemini API Key</div>
+    <input id="gKey" type="password" placeholder="AIza…"/>
+
+    <button class="save-btn" id="startBtn">Start →</button>
+    <div id="setup-err"></div>
+
+    <div style="margin-top:16px;font-size:.68rem;color:rgba(255,255,255,.1);line-height:1.6;">
+      Free key at <span style="color:rgba(167,139,250,.35);">aistudio.google.com</span>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="panel">
+    <div id="panel-top">
+      <span id="panel-qnum">Form AI</span>
+      <button id="panel-x">✕</button>
+    </div>
+
+    <div id="panel-q-wrap">
+      <textarea id="panel-q" maxlength="1000" placeholder="Paste question…" rows="1"></textarea>
+    </div>
+    <div id="char-count">0/1000</div>
+
+    <div id="panel-ans"><span class="dim">Tap ✦ Ask</span></div>
+
+    <div id="panel-nav">
+      <button class="nb ask" id="btn-ask">✦ Ask</button>
+      <button class="nb" id="btn-clear">⌫ Clear</button>
+    </div>
+  </div>
+
+  <button id="bubble">✦</button>
+</div>
+
+<script>
+var GEMINI_KEY = '';
+var qCount = 0;
+
+document.getElementById('startBtn').addEventListener('click', function(){
+  var key = document.getElementById('gKey').value.trim();
+  if (!key || !key.startsWith('AIza')) {
+    var e = document.getElementById('setup-err');
+    e.textContent = 'Paste a valid Gemini key (starts with AIza)';
+    e.style.display = 'block'; return;
+  }
+  GEMINI_KEY = key;
+  sessionStorage.setItem('fai_gkey', key);
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('panel-q').focus();
+});
+
+window.addEventListener('load', function(){
+  var k = sessionStorage.getItem('fai_gkey');
+  if (k) document.getElementById('gKey').value = k;
+});
+
+document.getElementById('panel-q').addEventListener('input', function(){
+  var len = this.value.length;
+  document.getElementById('char-count').textContent = len + '/1000';
+  document.getElementById('char-count').style.color =
+    len > 900 ? 'rgba(248,113,113,.4)' : 'rgba(255,255,255,.1)';
+  // Auto-resize tiny
+  this.style.height = '26px';
+  this.style.height = Math.min(this.scrollHeight, 52) + 'px';
+});
+
+document.getElementById('btn-ask').addEventListener('click', askAI);
+document.getElementById('panel-q').addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askAI(); }
+});
+
+async function askAI() {
+  var q = document.getElementById('panel-q').value.trim();
+  if (!q) return;
+  var btn = document.getElementById('btn-ask');
+  btn.classList.add('spin'); btn.textContent = '…';
+  document.getElementById('panel-ans').innerHTML = '<span class="dim">Thinking…</span>';
+  qCount++;
+  document.getElementById('panel-qnum').textContent = 'Q ' + qCount;
+
+  var prompt = 'Answer this form/quiz question as briefly as possible. If multiple choice, bold the answer with ** and give max 8 word reason. If open-ended, max 12 words. No intro.\n\nQuestion: ' + q;
+
+  try {
+    var res = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + GEMINI_KEY,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 120, temperature: 0.1 }
+        })
+      }
+    );
+    var data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    var txt = data.candidates[0].content.parts[0].text.trim();
+    txt = txt.replace(/\*\*(.+?)\*\*/g, '<span class="hi">$1</span>');
+    document.getElementById('panel-ans').innerHTML = txt;
+  } catch(e) {
+    document.getElementById('panel-ans').innerHTML =
+      '<span style="color:rgba(248,113,113,.7);font-size:10px;">' + e.message + '</span>';
+  }
+  btn.classList.remove('spin'); btn.textContent = '✦ Ask';
+}
+
+document.getElementById('btn-clear').addEventListener('click', function(){
+  document.getElementById('panel-q').value = '';
+  document.getElementById('panel-q').style.height = '26px';
+  document.getElementById('panel-ans').innerHTML = '<span class="dim">Tap ✦ Ask</span>';
+  document.getElementById('char-count').textContent = '0/1000';
+  document.getElementById('panel-q').focus();
+});
+
+// Drag
+(function(){
+  var panel = document.getElementById('panel');
+  var handle = document.getElementById('panel-top');
+  var drag=false,sx,sy,ol,ot;
+  function start(e){
+    drag=true;
+    var t=e.touches?e.touches[0]:e;
+    sx=t.clientX; sy=t.clientY;
+    var r=panel.getBoundingClientRect();
+    ol=r.left; ot=r.top;
+    panel.style.right='auto'; panel.style.bottom='auto';
+    panel.style.transition='none';
+    e.preventDefault();
+  }
+  function move(e){
+    if(!drag)return; e.preventDefault();
+    var t=e.touches?e.touches[0]:e;
+    panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,ol+t.clientX-sx))+'px';
+    panel.style.top=Math.max(0,Math.min(innerHeight-panel.offsetHeight,ot+t.clientY-sy))+'px';
+  }
+  function end(){drag=false; panel.style.transition='';}
+  handle.addEventListener('mousedown',start);
+  handle.addEventListener('touchstart',start,{passive:false});
+  document.addEventListener('mousemove',move);
+  document.addEventListener('touchmove',move,{passive:false});
+  document.addEventListener('mouseup',end);
+  document.addEventListener('touchend',end);
+})();
+
+document.getElementById('panel-x').addEventListener('click',function(){
+  document.getElementById('panel').style.display='none';
+  var b=document.getElementById('bubble');
+  b.style.display='flex'; b.style.alignItems='center'; b.style.justifyContent='center';
+});
+document.getElementById('bubble').addEventListener('click',function(){
+  document.getElementById('panel').style.display='';
+  document.getElementById('bubble').style.display='none';
+  document.getElementById('panel-q').focus();
+});
+</script>
+</body>
+</html>
