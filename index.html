@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Form AI – Setup</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#f0f4ff;
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.card{
+  background:#fff;
+  border-radius:24px;
+  box-shadow:0 8px 40px rgba(80,80,200,.10);
+  padding:36px 28px 32px;
+  max-width:400px;width:100%;
+}
+.icon-top{
+  width:56px;height:56px;
+  background:linear-gradient(135deg,#4f46e5,#818cf8);
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:18px;
+}
+h1{font-size:1.5rem;font-weight:900;color:#1e1b4b;margin-bottom:6px;}
+.sub{font-size:.88rem;color:#6b7280;margin-bottom:28px;line-height:1.5;}
+
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:20px;}
+.num{
+  width:28px;height:28px;border-radius:50%;
+  background:#eef2ff;color:#4f46e5;
+  font-size:.8rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;
+}
+.step-text{font-size:.88rem;color:#374151;line-height:1.5;}
+.step-text strong{color:#1e1b4b;}
+
+input[type=password]{
+  width:100%;
+  border:2px solid #e0e7ff;
+  border-radius:12px;
+  padding:12px 14px;
+  font-family:'Nunito',sans-serif;
+  font-size:.9rem;
+  color:#1e1b4b;
+  outline:none;
+  margin-top:8px;
+  transition:border-color .2s;
+}
+input[type=password]:focus{border-color:#4f46e5;}
+input[type=password]::placeholder{color:#c7d2fe;}
+
+.btn-main{
+  width:100%;margin-top:16px;
+  background:linear-gradient(135deg,#4f46e5,#818cf8);
+  color:#fff;border:none;border-radius:12px;
+  padding:14px;
+  font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;
+  cursor:pointer;
+  transition:opacity .2s,transform .15s;
+  box-shadow:0 4px 16px rgba(79,70,229,.25);
+}
+.btn-main:hover{opacity:.92;transform:translateY(-1px);}
+.btn-main:active{transform:translateY(0);}
+
+.bm-box{
+  margin-top:16px;
+  background:#f5f3ff;border:2px dashed #c7d2fe;
+  border-radius:12px;padding:14px 14px 10px;
+  display:none;
+}
+.bm-box .label{font-size:.75rem;font-weight:800;color:#4f46e5;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;}
+
+#bm-link{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:#4f46e5;color:#fff;
+  border-radius:10px;padding:11px;
+  text-decoration:none;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;
+  margin-bottom:10px;
+  cursor:pointer;
+}
+.android-steps{font-size:.78rem;color:#6b7280;line-height:1.7;margin-top:4px;}
+.android-steps b{color:#374151;}
+
+#copy-btn{
+  width:100%;background:#fff;border:2px solid #c7d2fe;
+  border-radius:10px;padding:9px;
+  font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;color:#4f46e5;
+  cursor:pointer;margin-top:6px;
+  transition:background .15s;
+}
+#copy-btn:hover{background:#eef2ff;}
+
+.done-msg{
+  text-align:center;margin-top:16px;
+  background:#f0fdf4;border:2px solid #bbf7d0;
+  border-radius:12px;padding:12px;
+  font-size:.85rem;color:#166534;font-weight:700;display:none;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon-top">🤖</div>
+  <h1>Form AI Assistant</h1>
+  <p class="sub">One-time setup. Works on any Google Form.</p>
+
+  <!-- Step 1 -->
+  <div class="step">
+    <div class="num">1</div>
+    <div class="step-text">
+      <strong>Paste your API key below</strong><br/>
+      Get it free from <a href="https://console.anthropic.com" target="_blank" style="color:#4f46e5;">console.anthropic.com</a>
+      <input type="password" id="apiKey" placeholder="sk-ant-api03-…"/>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step">
+    <div class="num">2</div>
+    <div class="step-text">
+      <strong>Tap the button</strong> to create your personal bookmark
+    </div>
+  </div>
+
+  <button class="btn-main" id="generateBtn">✦ Generate My Bookmark</button>
+
+  <div class="bm-box" id="bmBox">
+    <div class="label">📌 Save this bookmark</div>
+    <a id="bm-link" href="#">⭐ Form AI Assistant</a>
+    <div class="android-steps">
+      <b>On Android Chrome:</b><br/>
+      1. Bookmark <b>this page</b> (⋮ → Bookmark)<br/>
+      2. Open Bookmarks → find it → tap <b>Edit</b><br/>
+      3. Delete the URL → paste the code below<br/>
+      4. Save ✓
+    </div>
+    <button id="copy-btn" onclick="copyCode()">📋 Copy bookmark code</button>
+  </div>
+
+  <div class="done-msg" id="doneMsg">
+    ✅ All set! Open any Google Form and tap your bookmark.
+  </div>
+</div>
+
+<script>
+// ─── THE ENTIRE INJECTED WIDGET ───────────────────────────────────────────────
+// Ultra-compact: shows only Q number + answer. Draggable. Tiny.
+function makeBookmarklet(key) {
+  var code = `(function(){
+if(document.getElementById('_fai'))return;
+var K='` + key + `';
+var s=document.createElement('style');
+s.textContent=\`
+#_fai{position:fixed;bottom:18px;right:12px;z-index:2147483647;
+  background:rgba(20,18,30,0.96);border-radius:14px;
+  box-shadow:0 4px 24px rgba(0,0,0,.45);
+  font-family:system-ui,sans-serif;
+  width:200px;backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.08);}
+#_fai_h{padding:7px 10px 5px;display:flex;align-items:center;
+  cursor:move;touch-action:none;gap:6px;border-bottom:1px solid rgba(255,255,255,.07);}
+#_fai_num{font-size:10px;font-weight:700;color:#818cf8;flex:1;letter-spacing:.04em;}
+#_fai_close{background:none;border:none;color:#555;font-size:13px;cursor:pointer;padding:0;line-height:1;}
+#_fai_close:hover{color:#fff;}
+#_fai_body{padding:8px 10px 10px;}
+#_fai_ans{font-size:11.5px;color:#e2e8f0;line-height:1.55;min-height:28px;}
+#_fai_ans .hi{color:#86efac;font-weight:700;}
+#_fai_ans .loading{color:#818cf8;font-style:italic;font-size:11px;}
+#_fai_nav{display:flex;gap:5px;margin-top:8px;}
+.fai_b{flex:1;background:rgba(255,255,255,.07);border:none;border-radius:7px;
+  padding:5px 0;color:#94a3b8;font-size:10px;cursor:pointer;}
+.fai_b:hover{background:rgba(255,255,255,.13);color:#fff;}
+.fai_b.go{background:#4f46e5;color:#fff;font-weight:700;}
+.fai_b.go:hover{background:#6366f1;}
+#_fai_bubble{position:fixed;bottom:18px;right:12px;z-index:2147483646;
+  width:38px;height:38px;border-radius:50%;
+  background:#4f46e5;border:none;cursor:pointer;
+  font-size:16px;display:none;align-items:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(79,70,229,.5);}
+\`;
+document.head.appendChild(s);
+
+function getQs(){
+  var list=[];
+  var nodes=document.querySelectorAll('[role="listitem"]');
+  nodes.forEach(function(n){
+    var t=n.querySelector('[role="heading"]');
+    if(!t||!t.innerText.trim())return;
+    var q={q:t.innerText.trim(),opts:[]};
+    n.querySelectorAll('[role="radio"],[role="checkbox"],[role="option"]').forEach(function(o){
+      var txt=(o.closest('[data-value]')||o.parentElement||o).innerText.trim();
+      if(txt&&!q.opts.includes(txt))q.opts.push(txt);
+    });
+    list.push(q);
+  });
+  return list;
+}
+
+var qs=getQs();
+var cache={};
+var idx=0;
+
+var panel=document.createElement('div');
+panel.id='_fai';
+panel.innerHTML=\`<div id="_fai_h"><span id="_fai_num">Q–</span><button id="_fai_close">✕</button></div><div id="_fai_body"><div id="_fai_ans"><span class="loading">Tap ✦ to get answer</span></div><div id="_fai_nav"><button class="fai_b" id="fb_p">◀</button><button class="fai_b go" id="fb_g">✦</button><button class="fai_b" id="fb_n">▶</button></div></div>\`;
+document.body.appendChild(panel);
+
+var bubble=document.createElement('button');
+bubble.id='_fai_bubble';bubble.textContent='✦';
+document.body.appendChild(bubble);
+
+// Drag
+var h=document.getElementById('_fai_h');
+var drag=false,sx,sy,ol,ot;
+function ds(e){drag=true;var t=e.touches?e.touches[0]:e;sx=t.clientX;sy=t.clientY;var r=panel.getBoundingClientRect();ol=r.left;ot=r.top;panel.style.right='auto';panel.style.bottom='auto';panel.style.transition='none';}
+function dm(e){if(!drag)return;e.preventDefault();var t=e.touches?e.touches[0]:e;panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,ol+t.clientX-sx))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-panel.offsetHeight,ot+t.clientY-sy))+'px';}
+function de(){drag=false;panel.style.transition='';}
+h.addEventListener('mousedown',ds);h.addEventListener('touchstart',ds,{passive:false});
+document.addEventListener('mousemove',dm);document.addEventListener('touchmove',dm,{passive:false});
+document.addEventListener('mouseup',de);document.addEventListener('touchend',de);
+
+function show(){
+  if(!qs.length){
+    document.getElementById('_fai_num').textContent='No Qs found';
+    document.getElementById('_fai_ans').innerHTML='<span style="color:#f87171;font-size:11px;">Scroll to load form first</span>';
+    return;
+  }
+  document.getElementById('_fai_num').textContent='Q '+(idx+1)+' / '+qs.length;
+  var a=cache[idx];
+  document.getElementById('_fai_ans').innerHTML=a?a:'<span class="loading">Tap ✦ for answer</span>';
+}
+
+function ask(){
+  if(!qs.length)return;
+  var q=qs[idx];
+  document.getElementById('_fai_ans').innerHTML='<span class="loading">Thinking…</span>';
+  var sys='Answer this Google Form question briefly. If multiple choice, state the correct option in bold and one sentence why. If open-ended, give a short direct answer. No preamble.';
+  var msg=q.q+(q.opts.length?'\\nOptions: '+q.opts.join(' | '):'');
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':K,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:150,system:sys,messages:[{role:'user',content:msg}]})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d.error){throw new Error(d.error.message);}
+    var txt=d.content[0].text.trim();
+    // Highlight **bold** as green
+    txt=txt.replace(/\\*\\*(.+?)\\*\\*/g,'<span class="hi">$1</span>');
+    cache[idx]=txt;
+    document.getElementById('_fai_ans').innerHTML=txt;
+  }).catch(function(e){
+    document.getElementById('_fai_ans').innerHTML='<span style="color:#f87171;font-size:10px;">'+e.message+'</span>';
+  });
+}
+
+document.getElementById('fb_g').addEventListener('click',ask);
+document.getElementById('fb_p').addEventListener('click',function(){if(idx>0){idx--;show();}});
+document.getElementById('fb_n').addEventListener('click',function(){if(idx<qs.length-1){idx++;show();}});
+document.getElementById('_fai_close').addEventListener('click',function(){
+  panel.style.display='none';
+  bubble.style.display='flex';
+});
+bubble.addEventListener('click',function(){
+  panel.style.display='';bubble.style.display='none';
+});
+
+show();
+})();`;
+
+  return 'javascript:' + encodeURIComponent(code);
+}
+
+// ─── SETUP PAGE LOGIC ─────────────────────────────────────────────────────────
+var currentHref = '';
+
+document.getElementById('generateBtn').addEventListener('click', function(){
+  var key = document.getElementById('apiKey').value.trim();
+  if (!key || !key.startsWith('sk-ant')) {
+    document.getElementById('apiKey').style.borderColor = '#f87171';
+    document.getElementById('apiKey').placeholder = '⚠ Paste a valid key first!';
+    return;
+  }
+  document.getElementById('apiKey').style.borderColor = '#bbf7d0';
+  currentHref = makeBookmarklet(key);
+  document.getElementById('bm-link').href = currentHref;
+  document.getElementById('bmBox').style.display = 'block';
+  document.getElementById('doneMsg').style.display = 'block';
+});
+
+function copyCode(){
+  if (!currentHref) return;
+  navigator.clipboard.writeText(currentHref).then(function(){
+    var b = document.getElementById('copy-btn');
+    b.textContent = '✅ Copied! Paste it as the bookmark URL';
+    b.style.background = '#f0fdf4';
+    b.style.borderColor = '#bbf7d0';
+    b.style.color = '#166534';
+    setTimeout(function(){
+      b.textContent = '📋 Copy bookmark code';
+      b.style.background = '';b.style.borderColor = '';b.style.color = '';
+    }, 3000);
+  });
+}
+</script>
+</body>
+</html>
